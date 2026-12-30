@@ -617,7 +617,8 @@ const startDate = new Date(2021,5,21,0,0,0);
 const pad2 = n => String(n).padStart(2,'0');
 
 function tick(){
-    const stopDate = new Date(2026, 11, 31, 0, 0, 0);\n    const now = new Date(Math.min(Date.now(), stopDate.getTime()));
+    const stopDate = new Date(2026, 11, 31, 0, 0, 0);
+    const now = new Date(Math.min(Date.now(), stopDate.getTime()));
     const diff = Math.max(0, now - startDate);
     const s = Math.floor(diff / 1000);
 
@@ -640,7 +641,10 @@ function tick(){
 }
 
 tick();
-const timerInterval = setInterval(() => {\n    tick();\n    if (Date.now() >= new Date(2026, 11, 31, 0, 0, 0).getTime()) clearInterval(timerInterval);\n}, 1000);
+const timerInterval = setInterval(() => {
+    tick();
+    if (Date.now() >= new Date(2026, 11, 31, 0, 0, 0).getTime()) clearInterval(timerInterval);
+}, 1000);
 
 const timer = document.getElementById('timer');
 const timerTextMobile = document.getElementById('timerTextMobile');
