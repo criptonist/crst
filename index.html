@@ -617,7 +617,7 @@ const startDate = new Date(2021,5,21,0,0,0);
 const pad2 = n => String(n).padStart(2,'0');
 
 function tick(){
-    const stopDate = new Date(2026, 11, 31, 0, 0, 0);
+    const stopDate = new Date(2026, 11, 31, 23, 59, 59);
     const now = new Date(Math.min(Date.now(), stopDate.getTime()));
     const diff = Math.max(0, now - startDate);
     const s = Math.floor(diff / 1000);
