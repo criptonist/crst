@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CRIPTONIST</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;user-select:none;}
+
+body{
+    margin:0;
+    background:#000;
+    color: #00bb00;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    font-family:Arial,sans-serif;
+}
+
+.container{
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:140px;
+    padding-left:80px;
+    width:100%;
+}
+
+@font-face{
+    font-family:'digital-7';
+    src:url('digital-7.ttf');
+}
+
+.timer-wrapper{
+    position:relative;
+}
+
+main.clock-display.elapsed-timer{
+    display:flex;
+    align-items:flex-end;
+    gap:0;
+    font-family:'digital-7',sans-serif;
+    transition:transform 1600ms ease;
+}
+
+.timer-wrapper.text-mode main.clock-display.elapsed-timer{
+    transform:translateY(90px);
+}
+
+.elapsed-timer .block{
+    width:160px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.elapsed-timer .num{
+    position:relative;
+    width:100%;
+    font-variant-numeric: tabular-nums;
+    font-size:110px;
+    line-height:1;
+    text-align:center;
+    display:block;
+}
+
+.elapsed-timer .num::before{
+    content:"88";
+    position:absolute;
+    inset:0;
+    color:#002200;
+    pointer-events:none;
+    z-index:0;
+    display:block;
+    text-align:center;
+}
+
+.elapsed-timer .years::before{ content:"8"; }
+.elapsed-timer .months::before{ content:"88"; }
+.elapsed-timer .days::before{ content:"88"; }
+.elapsed-timer .hours::before{ content:"88"; }
+.elapsed-timer .minutes::before{ content:"88"; }
+.elapsed-timer .seconds::before{ content:"88"; }
+
+.elapsed-timer .num .fg{
+    position:relative;
+    z-index:1;
+    display:block;
+    text-align:center;
+}
+
+.elapsed-timer .months{
+  display:block;
+  text-align:center;
+}
+
+.elapsed-timer .months::before{
+  content:"88";
+  position:absolute;
+  inset:0;
+  color:#002200;
+  z-index:0;
+  display:block;
+  width:2ch;
+  margin:0 auto;
+  text-align:right;
+}
+
+.elapsed-timer .months .fg{
+  position:relative;
+  z-index:1;
+  display:block;
+  width:2ch;
+  margin:0 auto;
+  text-align:right;
+}
+
+.elapsed-timer .label{
+    margin-top:8px;
+    font-size:12px;
+    letter-spacing:0.15em;
+    opacity:.75;
+    text-transform:uppercase;
+    width:100%;
+    text-align:center;
+}
+
+.timer-replacement{
+    position:absolute;
+    left:0;
+    right:0;
+    top:-150px;
+    margin:0 auto;
+    width:900px;
+    opacity:0;
+    transform:translateY(20px);
+    transition:opacity 600ms ease, transform 600ms ease;
+    pointer-events:none;
+    font-family:'Inter', sans-serif;
+    font-size:18px;
+    letter-spacing:.06em;
+    font-weight:200;
+    line-height:1.4;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    white-space:normal;
+    overflow-wrap:break-word;
+    text-align:justify;
+}
+
+.timer-replacement::after{
+    content:"";
+    display:inline-block;
+    width:100%;
+}
+
+.timer-wrapper.text-shown .timer-replacement{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+}
+
+
+.timer-wrapper.text-shown .timer-replacement{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+}
+
+.image-container{
+    position:relative;
+    width:220px;
+    height:220px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-left:180px;
+}
+
+.logo-img{
+    width:100%;
+    max-width:240px;
+    cursor:pointer;
+    transition:opacity 1600ms ease, transform 1600ms ease;
+}
+
+.logo-img.hidden{
+    opacity:0;
+    transform:scale(.85);
+    pointer-events:none;
+}
+
+.percentage-text{
+    position: absolute;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    font-size: 60px;
+    font-weight: bold;
+    text-align: center;
+
+    white-space: normal;
+    overflow-wrap: break-word;
+
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(.9);
+    transition: opacity 600ms ease, transform 600ms ease;
+    pointer-events: none;
+}
+
+.percentage-text.active {
+    opacity: 1;
+    max-width: 100%;
+    font-size: 60px;
+    transform: scale(1);
+    pointer-events: auto;
+    text-align: center;
+    white-space: normal;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.percentage-label{
+    position: absolute;
+    transform: translateX(-260px);
+    width: 500px;
+    top: -160px;
+
+    display: block;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+.percentage-number{
+    font-size:120px;
+    position:relative;
+    top:-12px;
+}
+
+.percentage-text,
+.percentage-label,
+.percentage-number,
+.percentage-sign{
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    letter-spacing: .06em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.percentage-sign{font-size:52px;margin-top:20px;}
+
+.timer-replacement-mobile{
+  display: none;
+}
+
+@media (max-width: 768px){
+
+  body{
+    justify-content: center;
+  }
+
+  .container{
+    justify-content: center;
+    padding-left: 0;
+  }
+
+  .image-container{ display:none !important; }
+
+  main.clock-display.elapsed-timer{
+    transition: opacity 800ms ease, transform 400ms ease;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .timer-wrapper.mobile-text-shown main.clock-display.elapsed-timer{
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+  }
+
+  .timer-replacement{
+    display: none !important;
+  }
+
+  .timer-replacement-mobile{
+    display:flex;
+    position:fixed;
+    inset:0;
+    background:#000;
+    color:#00bb00;
+
+    box-sizing:border-box;
+    padding:
+      clamp(16px, 4vh, 32px)
+      clamp(14px, 5vw, 28px);
+
+    font-size: 18px;
+    line-height: clamp(1.35, 4.5vw, 1.55);
+    font-weight: 200;
+
+    max-height:100svh;
+    overflow-y:auto;
+
+    word-break:break-word;
+    hyphens:auto;
+
+    align-items:center;  
+    justify-content:center; 
+    text-align: justify;
+    text-justify: inter-word;
+    text-align-last: left;
+
+    transition: opacity 1000ms ease 200ms, transform 1000ms ease 200ms;
+    opacity: 0;
+    transform: translateY(0px);
+    pointer-events: none;
+    z-index:9999;
+  }
+
+  .timer-wrapper.mobile-text-shown .timer-replacement-mobile{
+    transition-delay: 200ms;  
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  main.clock-display.elapsed-timer{
+    flex-direction: column;
+    align-items: center;
+    transform: none !important;
+
+    transition: opacity 600ms ease;
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: 400ms;
+  }
+
+  .timer-wrapper.mobile-text-shown
+  main.clock-display.elapsed-timer{
+    transition-delay: 0ms;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .timer-replacement-mobile{
+    transition: opacity 800ms ease;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .timer-wrapper.mobile-text-shown
+  .timer-replacement-mobile{
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .elapsed-timer .block{ width:auto; }
+  .elapsed-timer .num{ font-size:64px; }
+  .elapsed-timer .label{ font-size:10px; margin-bottom:12px; }
+
+  #timer, #timerTextMobile{
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  #muteBtn{
+    display: none !important;
+  }
+}
+
+.logo-svg{
+    width:100%;
+    max-width:240px;
+    cursor:pointer;
+    transition:opacity 1600ms ease, transform 1600ms ease;
+}
+
+.logo-svg.hidden{
+    opacity:0;
+    transform:scale(.85);
+    pointer-events:none;
+}
+
+.mute-btn{
+    position:fixed;
+    top:20px;
+    right:20px;
+    width:40px;
+    height:40px;
+    cursor:pointer;
+    z-index:10000;
+}
+
+.sound-svg{
+    width:100%;
+    height:100%;
+    display:block;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="timer-wrapper" id="timerWrapper">
+
+        <div class="timer-replacement" id="timerText">
+            <div>June 21, 2021 I began studying the secp256k1 curve for vulnerabilities, as no one had proven otherwise. My goal is simple, yet very challenging: to derive a private key from any XY coordinate at any given moment, thereby solving ECDLP in polynomial time. This is not the death of Bitcoin, but it does mean it has unprecedented power to influence the crypto market and the world as a whole.<br>
+            <br>
+            One day, the timer will disappear...</div>
+        </div>
+
+        <main class="clock-display elapsed-timer" id="timer">
+
+            <div class="block">
+                <div class="num years">
+                    <span class="fg">0</span>
+                </div>
+                <div class="label">YEAR</div>
+            </div>
+
+            <div class="block">
+                <div class="num months">
+                    <span class="fg">00</span>
+                </div>
+                <div class="label">MONTH</div>
+            </div>
+
+            <div class="block">
+                <div class="num days">
+                    <span class="fg">00</span>
+                </div>
+                <div class="label">DAY</div>
+            </div>
+
+            <div class="block">
+                <div class="num hours">
+                    <span class="fg">00</span>
+                </div>
+                <div class="label">HOURS</div>
+            </div>
+
+            <div class="block">
+                <div class="num minutes">
+                    <span class="fg">00</span>
+                </div>
+                <div class="label">MINUTES</div>
+            </div>
+
+            <div class="block">
+                <div class="num seconds">
+                    <span class="fg">00</span>
+                </div>
+                <div class="label">SECONDS</div>
+            </div>
+
+        </main>
+        <div class="timer-replacement-mobile" id="timerTextMobile">
+            <div>June 21, 2021 I began studying the secp256k1 curve for vulnerabilities, as no one had proven otherwise. My goal is simple, yet very challenging: to derive a private key from any XY coordinate at any given moment, thereby solving ECDLP in polynomial time. This is not the death of Bitcoin, but it does mean it has unprecedented power to influence the crypto market and the world as a whole.<br>
+            <br>
+            One day, the timer will disappear...</div>
+        </div>
+    </div>
+
+    <div class="image-container">
+        <svg id="logo" class="logo-svg" width="220" height="220" viewBox="0 0 220 220" aria-label="logo" role="img">
+          <defs>
+
+            <!-- Инверсия яркости для чёрного логотипа -->
+            <filter id="invLumLogo" color-interpolation-filters="sRGB">
+              <feColorMatrix type="matrix" values="
+                -1  0  0  0  1
+                 0 -1  0  0  1
+                 0  0 -1  0  1
+                 0  0  0  1  0"/>
+            </filter>
+
+            <!-- Маска -->
+            <mask id="logoMask" maskUnits="userSpaceOnUse"
+                  x="0" y="0" width="220" height="220"
+                  mask-type="luminance">
+              <g filter="url(#invLumLogo)">
+                <image href="logo.png" width="220" height="220"></image>
+              </g>
+            </mask>
+
+            <!-- Градиент переливания -->
+            <linearGradient id="logoFlowGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="transparent"/>
+              <stop offset="0.5" stop-color="#007700"/>
+              <stop offset="1" stop-color="transparent"/>
+            </linearGradient>
+
+          </defs>
+
+          <!-- База -->
+          <image href="logo.png" width="220" height="220"></image>
+
+          <!-- Анимация внутри формы -->
+          <g mask="url(#logoMask)">
+            <rect x="-440" y="0"
+                  width="880" height="220"
+                  fill="url(#logoFlowGrad)">
+              <animate attributeName="x"
+                       values="-1000;200;-1000"
+                       dur="7.0s"
+                       repeatCount="indefinite"/>
+            </rect>
+          </g>
+        </svg>
+
+
+    </div>
+</div>
+
+<audio id="bgMusic" src="crst_theme.mp3" autoplay loop></audio>
+<div id="muteBtn" class="mute-btn" role="button" tabindex="0" aria-label="Sound toggle">
+  <svg class="sound-svg" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+    <defs>
+      <!-- Инверсия яркости (чтобы черная иконка работала как маска) -->
+      <filter id="invLum" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="
+          -1  0  0  0  1
+           0 -1  0  0  1
+           0  0 -1  0  1
+           0  0  0  1  0"/>
+      </filter>
+
+      <!-- Маска по luminance + инверсия -->
+      <mask id="iconMask"
+            maskUnits="userSpaceOnUse"
+            x="0" y="0" width="40" height="40"
+            mask-type="luminance">
+        <g filter="url(#invLum)">
+          <image id="maskImg" href="son.png" width="40" height="40" />
+        </g>
+      </mask>
+
+      <!-- Горизонтальный градиент -->
+      <linearGradient id="flowGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="transparent"/>
+        <stop offset="0.5" stop-color="#444"/>
+        <stop offset="1" stop-color="transparent"/>
+      </linearGradient>
+    </defs>
+
+    <!-- База -->
+    <image id="baseIcon" href="son.png" width="40" height="40" />
+
+    <!-- Переливание строго внутри формы -->
+    <g mask="url(#iconMask)">
+      <rect x="-120" y="0" width="160" height="40" fill="url(#flowGrad)">
+        <animate attributeName="x"
+                 values="-124;0;-140"
+                 dur="5.0s"
+                 repeatCount="indefinite"/>
+      </rect>
+    </g>
+  </svg>
+</div>
+
+<script>
+const logo = document.getElementById('logo');
+
+const timerWrapper = document.getElementById('timerWrapper');
+const timerText = document.getElementById('timerText');
+
+const TRANSITION_MS = 1600;
+let mode = 'logo';
+let busy = false;
+
+function toTextMode(){
+    if (busy || mode === 'text') return;
+    busy = true;
+    mode = 'text';
+
+    logo.classList.add('hidden');
+    timerWrapper.classList.add('text-mode');
+
+    setTimeout(() => {
+        timerWrapper.classList.add('text-shown'); 
+ 
+        busy = false;
+    }, TRANSITION_MS);
+}
+
+function toLogoMode(){
+    if (busy || mode === 'logo') return;
+    busy = true;
+    mode = 'logo';
+
+
+    timerWrapper.classList.remove('text-shown');
+
+    timerWrapper.classList.remove('text-mode');
+
+    setTimeout(() => {
+        logo.classList.remove('hidden');
+        busy = false;
+    }, TRANSITION_MS);
+}
+
+logo.addEventListener('pointerup', e => { e.preventDefault(); toTextMode(); });
+
+timerText.addEventListener('pointerup', e => { e.preventDefault(); toLogoMode(); });
+
+const startDate = new Date(2021,5,21,0,0,0);
+const pad2 = n => String(n).padStart(2,'0');
+
+function tick(){
+    const stopDate = new Date(2026, 11, 31, 23, 59, 59);
+    const now = new Date(Math.min(Date.now(), stopDate.getTime()));
+    const diff = Math.max(0, now - startDate);
+    const s = Math.floor(diff / 1000);
+
+    const totalDays = Math.floor(s / 86400);
+    const hours = Math.floor((s % 86400) / 3600);
+    const minutes = Math.floor((s % 3600) / 60);
+    const seconds = s % 60;
+
+    const years = Math.floor(totalDays / 365);
+
+    const mRaw = Math.floor((totalDays % 365) / 30);
+    const months = (mRaw < 10) ? (' ' + mRaw) : String(mRaw);
+
+    document.querySelector('.years .fg').textContent = years;
+    document.querySelector('.months .fg').textContent = months;
+    document.querySelector('.days .fg').textContent = pad2((totalDays % 365) % 30);
+    document.querySelector('.hours .fg').textContent = pad2(hours);
+    document.querySelector('.minutes .fg').textContent = pad2(minutes);
+    document.querySelector('.seconds .fg').textContent = pad2(seconds);
+}
+
+tick();
+const timerInterval = setInterval(() => {
+    tick();
+    if (Date.now() >= new Date(2026, 11, 31, 0, 0, 0).getTime()) clearInterval(timerInterval);
+}, 1000);
+
+const timer = document.getElementById('timer');
+const timerTextMobile = document.getElementById('timerTextMobile');
+
+function isMobile(){
+  return window.matchMedia('(max-width: 768px)').matches;
+}
+
+function showMobileText(e){
+  if (!isMobile()) return;
+  if (e) e.preventDefault();
+  timerWrapper.classList.add('mobile-text-shown');
+}
+
+function hideMobileText(e){
+  if (!isMobile()) return;
+  if (e) e.preventDefault();
+  timerWrapper.classList.remove('mobile-text-shown');
+}
+
+timer.addEventListener('click', showMobileText);
+timer.addEventListener('pointerup', showMobileText);
+timer.addEventListener('touchend', showMobileText, { passive: false });
+
+timerTextMobile.addEventListener('click', hideMobileText);
+timerTextMobile.addEventListener('pointerup', hideMobileText);
+timerTextMobile.addEventListener('touchend', hideMobileText, { passive: false });
+
+document.addEventListener('DOMContentLoaded', function () {
+  const audio = document.getElementById('bgMusic');
+
+  // мобилка: звук полностью выключен
+  if (window.matchMedia('(max-width: 768px)').matches) {
+    audio.pause();
+    audio.currentTime = 0;
+    audio.muted = true;
+    audio.autoplay = false;
+    audio.removeAttribute('autoplay');
+    return;
+  }
+
+  // десктоп: как было
+  const playPromise = audio.play();
+  if (playPromise !== undefined) {
+    playPromise.catch(() => {
+      const unlock = () => {
+        audio.play();
+        document.removeEventListener('click', unlock);
+        document.removeEventListener('pointerup', unlock);
+        document.removeEventListener('touchstart', unlock);
+      };
+      document.addEventListener('click', unlock);
+      document.addEventListener('pointerup', unlock);
+      document.addEventListener('touchstart', unlock);
+    });
+  }
+});
+
+const audioEl = document.getElementById('bgMusic');
+const muteBtn = document.getElementById('muteBtn');
+
+const baseIcon = document.getElementById('baseIcon');
+const maskImg  = document.getElementById('maskImg');
+
+function updateIcon(){
+  const src = audioEl.muted ? 'soff.png' : 'son.png';
+  baseIcon.setAttribute('href', src);
+  maskImg.setAttribute('href', src);
+}
+
+function toggleSound(){
+  audioEl.muted = !audioEl.muted;
+  updateIcon();
+}
+
+muteBtn.addEventListener('click', toggleSound);
+muteBtn.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    toggleSound();
+  }
+});
+
+updateIcon();
+
+
+</script>
+</body>
+</html>
