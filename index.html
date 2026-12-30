@@ -518,10 +518,7 @@ main.clock-display.elapsed-timer{
           </g>
         </svg>
 
-      <div class="percentage-text" id="percentageText">
-        <span class="percentage-label">Curve hack complete on</br>
-        <span class="percentage-number">99%</span>
-      </div>
+
     </div>
 </div>
 
@@ -573,7 +570,7 @@ main.clock-display.elapsed-timer{
 
 <script>
 const logo = document.getElementById('logo');
-const percentageText = document.getElementById('percentageText');
+
 const timerWrapper = document.getElementById('timerWrapper');
 const timerText = document.getElementById('timerText');
 
@@ -591,7 +588,7 @@ function toTextMode(){
 
     setTimeout(() => {
         timerWrapper.classList.add('text-shown'); 
-        percentageText.classList.add('active'); 
+ 
         busy = false;
     }, TRANSITION_MS);
 }
@@ -601,7 +598,7 @@ function toLogoMode(){
     busy = true;
     mode = 'logo';
 
-    percentageText.classList.remove('active');
+
     timerWrapper.classList.remove('text-shown');
 
     timerWrapper.classList.remove('text-mode');
@@ -613,14 +610,14 @@ function toLogoMode(){
 }
 
 logo.addEventListener('pointerup', e => { e.preventDefault(); toTextMode(); });
-percentageText.addEventListener('pointerup', e => { e.preventDefault(); toLogoMode(); });
+
 timerText.addEventListener('pointerup', e => { e.preventDefault(); toLogoMode(); });
 
 const startDate = new Date(2021,5,21,0,0,0);
 const pad2 = n => String(n).padStart(2,'0');
 
 function tick(){
-    const now = new Date();
+    const stopDate = new Date(2026, 11, 31, 0, 0, 0);\n    const now = new Date(Math.min(Date.now(), stopDate.getTime()));
     const diff = Math.max(0, now - startDate);
     const s = Math.floor(diff / 1000);
 
@@ -643,7 +640,7 @@ function tick(){
 }
 
 tick();
-setInterval(tick, 1000);
+const timerInterval = setInterval(() => {\n    tick();\n    if (Date.now() >= new Date(2026, 11, 31, 0, 0, 0).getTime()) clearInterval(timerInterval);\n}, 1000);
 
 const timer = document.getElementById('timer');
 const timerTextMobile = document.getElementById('timerTextMobile');
